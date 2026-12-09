@@ -51,6 +51,11 @@ export default async function LeadsPage({ searchParams }: { searchParams?: Promi
         </div>
         <div className="grid gap-2 sm:flex sm:flex-wrap">
           {exportScope.status === 200 && exportScope.organizationId === activeOrg.id && (
+            <Link href="/dashboard/leads/import" prefetch={false} className="inline-flex min-h-11 items-center justify-center rounded-md border border-aqua-400/30 bg-aqua-400/10 px-4 py-2 text-sm font-semibold text-aqua-100 hover:bg-aqua-400/20">
+              Import Contacts
+            </Link>
+          )}
+          {exportScope.status === 200 && exportScope.organizationId === activeOrg.id && (
             <form method="post" action="/api/contacts/export">
               <button
                 type="submit"
@@ -70,6 +75,9 @@ export default async function LeadsPage({ searchParams }: { searchParams?: Promi
         </div>
       </div>
 
+      {exportScope.status === 200 && exportScope.organizationId === activeOrg.id && (
+        <p className="text-sm text-slate-300">Export downloads all contacts you can export, not just the filtered list below.</p>
+      )}
       <Card className="p-4">
         <form className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
           <input name="q" placeholder="Search leads..." defaultValue={q} className="xl:col-span-2" />

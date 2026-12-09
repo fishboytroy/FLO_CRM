@@ -42,11 +42,11 @@ export function contactExportWhere(userId: string, account: ExportAccount): Pris
   };
 }
 
-const columns = ["EMAIL ADDRESS", "FIRST NAME", "LAST NAME", "ADDRESS", "STATE ZIP US"];
+export const CONTACT_COLUMNS = ["EMAIL ADDRESS", "FIRST NAME", "LAST NAME", "ADDRESS", "STATE ZIP US"];
 const clean = (value: string | null) => (value ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").trim();
 
 export function contactExportRows(contacts: ExportContact[]): string[][] {
-  return [columns, ...contacts.map((contact) => {
+  return [CONTACT_COLUMNS, ...contacts.map((contact) => {
     const state = clean(contact.addressState);
     const zip = clean(contact.addressPostalCode);
     return [

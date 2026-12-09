@@ -18,5 +18,5 @@ export async function getContactExportScope() {
   });
   const where = account ? contactExportWhere(userId, account) : null;
   if (!where || !account) return { status: 403 as const };
-  return { status: 200 as const, organizationId: account.organizationId, where };
+  return { status: 200 as const, organizationId: account.organizationId, role: account.role, userId, where };
 }
