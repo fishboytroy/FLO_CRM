@@ -1,0 +1,7 @@
+# Contact export
+
+In **Contacts and opportunities**, **Export Contacts (.xls)** downloads the account's accessible contacts, regardless of the page filters. It is an Excel 97–2003 workbook. The first row is EMAIL ADDRESS, FIRST NAME, LAST NAME, ADDRESS, STATE ZIP US. ADDRESS contains street, optional unit, and city. The last column uses the saved mailing state and mailing ZIP; neither the ZIP used to allocate a lead nor an organization's purchased territories are used as address data. Empty fields stay blank; no notes, phone numbers, or assignment metadata are exported.
+
+An active or trialing individual account owner can export that organization's contacts. In a team, owners and admins can export that organization's contacts; agents get only their own assigned contacts. Internal review accounts, unauthenticated callers, and users without a current membership are not eligible. The server derives the account from the current session and membership; no account ID is accepted from the client. Downloads are never cached. Large exports fail explicitly rather than silently truncating.
+
+The XLS has a Mailchimp-style layout, not an automatic Mailchimp integration. Before uploading, save an import copy as CSV and map the address fields per [Mailchimp's address guide](https://mailchimp.com/help/import-mailing-addresses-postcards/). Check incomplete addresses and blank emails. Do not mark contacts as subscribed unless you have the required permission.
