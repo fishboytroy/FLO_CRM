@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -17,9 +18,12 @@ const existingLeads = [
 function fakeDb() {
   return {
     lead: {
-      async findMany(args: { where?: { organizationId?: string; email?: { equals?: string }; phone?: { not?: null } } }) {
+      async findMany(args: Prisma.LeadFindManyArgs) {
         const organizationId = args.where?.organizationId;
-        const email = args.where?.email?.equals?.toLowerCase();
+        const filter = args.where?.email;
+        const email = filter && typeof filter === "object" && typeof filter.equals === "string"
+          ? filter.equals.toLowerCase()
+          : undefined;
         return existingLeads
           .filter((lead) => lead.organizationId === organizationId)
           .filter((lead) => (email ? lead.email.toLowerCase() === email : true))

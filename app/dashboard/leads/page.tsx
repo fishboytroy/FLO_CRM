@@ -2,6 +2,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getContactExportScope } from "@/lib/contact-export-access";
 import { Badge, Card, EmptyState } from "@/components/ui";
 import { labelFor, leadTypes, money, pipelineStages } from "@/lib/crm";
 import { getActiveOrganization, getOrganizationUsers, scopedLeadWhere } from "@/lib/access";
@@ -34,10 +35,11 @@ export default async function LeadsPage({ searchParams }: { searchParams?: Promi
     ...(params.assignedAgentId ? { assignedAgentId: params.assignedAgentId } : {})
   };
 
-  const [leads, agents, sources] = await Promise.all([
+  const [leads, agents, sources, exportScope] = await Promise.all([
     prisma.lead.findMany({ where: scopedLeadWhere(activeOrg.id, where), orderBy: { updatedAt: "desc" }, include: { assignedAgent: true, tasks: true } }),
     getOrganizationUsers(activeOrg.id),
-    prisma.lead.findMany({ distinct: ["source"], select: { source: true }, where: scopedLeadWhere(activeOrg.id, { source: { not: null } }), orderBy: { source: "asc" } })
+    prisma.lead.findMany({ distinct: ["source"], select: { source: true }, where: scopedLeadWhere(activeOrg.id, { source: { not: null } }), orderBy: { source: "asc" } }),
+    getContactExportScope()
   ]);
 
   return (
@@ -47,7 +49,23 @@ export default async function LeadsPage({ searchParams }: { searchParams?: Promi
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-aqua-100">{activeOrg.name}</p>
           <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">Contacts and opportunities</h2>
         </div>
-        <div className="grid gap-2 sm:flex">
+        <div className="grid gap-2 sm:flex sm:flex-wrap">
+          {exportScope.status === 200 && exportScope.organizationId === activeOrg.id && (
+            <Link href="/dashboard/leads/import" prefetch={false} className="inline-flex min-h-11 items-center justify-center rounded-md border border-aqua-400/30 bg-aqua-400/10 px-4 py-2 text-sm font-semibold text-aqua-100 hover:bg-aqua-400/20">
+              Import Contacts
+            </Link>
+          )}
+          {exportScope.status === 200 && exportScope.organizationId === activeOrg.id && (
+            <form method="post" action="/api/contacts/export">
+              <button
+                type="submit"
+                title="Download all contacts available to your account, regardless of the filters below"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-white/10"
+              >
+                Export Contacts (.xls)
+              </button>
+            </form>
+          )}
           <Link href="/dashboard/leads/review" prefetch={false} className="inline-flex min-h-11 items-center justify-center rounded-md border border-gold/30 bg-gold/10 px-4 py-2 text-sm font-semibold text-amber-100 hover:bg-gold/15">
             Manual Review
           </Link>
@@ -57,6 +75,9 @@ export default async function LeadsPage({ searchParams }: { searchParams?: Promi
         </div>
       </div>
 
+      {exportScope.status === 200 && exportScope.organizationId === activeOrg.id && (
+        <p className="text-sm text-slate-300">Export downloads all contacts you can export, not just the filtered list below.</p>
+      )}
       <Card className="p-4">
         <form className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
           <input name="q" placeholder="Search leads..." defaultValue={q} className="xl:col-span-2" />
